@@ -1,0 +1,69 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+group = 'io.github.necroxeye'
+version = providers.gradleProperty('mod_version').get()
+
+base {
+    archivesName = 'master-battle-arts'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = providers.gradleProperty('neo_version').get()
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run-client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        master_battle_arts {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+def requiredMods = ['epic-fight-21.17.3.1.jar', 'epic-fight-skill-tree-21.3.3.jar']
+def requiredModFiles = files(requiredMods.collect { layout.projectDirectory.file("libs/${it}") })
+
+dependencies {
+    implementation requiredModFiles
+    runtimeOnly fileTree('libs') {
+        include '*.jar'
+        exclude requiredMods
+    }
+}
+
+def verifyAddonInputs = tasks.register('verifyAddonInputs') {
+    doLast {
+        def missing = requiredModFiles.files.findAll { !it.isFile() }
+        if (missing) {
+            throw new GradleException("Missing required mod JARs: ${missing*.name.join(', ')}. See README.md.")
+        }
+        if (sourceSets.main.allJava.empty) {
+            throw new GradleException('Master Battle Arts has no implementation sources yet. See docs/implementation-report.md.')
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn verifyAddonInputs
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+    dependsOn verifyAddonInputs
+}
