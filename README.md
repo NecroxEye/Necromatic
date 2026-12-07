@@ -4,12 +4,14 @@ Necromatic is the source repository for a Minecraft 1.21.1 NeoForge addon for Ep
 
 ## Build prerequisites
 
-- Install a Java 21 JDK and set `JAVA_HOME` to its installation directory.
+- Install a Java 21 JDK. On Windows, `build-windows.bat` checks `JAVA21_HOME`, `JAVA_HOME`, the default Eclipse Adoptium install directory, and your `PATH`. On Linux, set `JAVA_HOME` to the Java 21 JDK directory.
 - Place the Minecraft 1.21.1 NeoForge releases of Epic Fight 21.17.3.1 and Epic Fight Skill Tree 21.3.3 in a local `libs/` directory. Name the files `epic-fight-21.17.3.1.jar` and `epic-fight-skill-tree-21.3.3.jar`. Keep third-party JARs outside Git.
 - For compatibility testing, place matching NeoForge builds of Weapons of Miracles, Dual Greatswords, P1nero's Epic Bow, Rapier for Epic Fight, Fantasy Weapons, and their required dependencies in `libs/`.
 
 ## Build and installation
 
 Run `build-windows.bat` on Windows or `./gradlew build` on Linux. The wrapper downloads a checksum-pinned Gradle distribution. The build checks that the required JARs and implementation sources exist before packaging.
+
+If the Windows script cannot find a Java 21 JDK, install one with `winget install --id EclipseAdoptium.Temurin.21.JDK --exact` and reopen Command Prompt. For a custom install location, run `set "JAVA21_HOME=C:\path\to\jdk-21"` in the same Command Prompt before running the build script. Use the JDK folder containing `bin`.
 
 After a successful build, copy the addon's JAR from `build/libs/` into the Minecraft client and dedicated server `mods/` folders alongside the two required mods and any chosen compatible weapon mods. The build files are currently preparatory. There is no installable addon yet.
