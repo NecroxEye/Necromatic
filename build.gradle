@@ -36,23 +36,37 @@ neoForge {
     }
 }
 
-def requiredMods = ['epic-fight-21.17.3.1.jar', 'epic-fight-skill-tree-21.3.3.jar']
-def requiredModFiles = files(requiredMods.collect { layout.projectDirectory.file("libs/${it}") })
+def requiredModNames = [
+    ['epic-fight-21.17.3.1-mc1.21.1-neoforge.jar', 'epic-fight-21.17.3.1.jar'],
+    ['epicfight-skilltree-neoforge-21.3.3-1.21.1.jar', 'epic-fight-skill-tree-21.3.3.jar']
+]
+def requiredModFiles = files(requiredModNames.collect { names ->
+    def candidates = names.collect { name -> file("libs/${name}") }
+    candidates.find { it.isFile() } ?: candidates.first()
+})
 
 dependencies {
     implementation requiredModFiles
     runtimeOnly fileTree('libs') {
         include '*.jar'
-        exclude requiredMods
+        exclude requiredModNames.flatten()
     }
 }
 
-def verifyAddonInputs = tasks.register('verifyAddonInputs') {
+def verifyModDependencies = tasks.register('verifyModDependencies') {
+    group = 'verification'
+    description = 'Checks that the two required NeoForge mod JARs exist in libs/.'
     doLast {
         def missing = requiredModFiles.files.findAll { !it.isFile() }
         if (missing) {
             throw new GradleException("Missing required mod JARs: ${missing*.name.join(', ')}. See README.md.")
         }
+    }
+}
+
+def verifyAddonInputs = tasks.register('verifyAddonInputs') {
+    dependsOn verifyModDependencies
+    doLast {
         if (sourceSets.main.allJava.empty) {
             throw new GradleException('Master Battle Arts has no implementation sources yet. See docs/implementation-report.md.')
         }
